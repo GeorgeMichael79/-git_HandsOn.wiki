@@ -265,6 +265,63 @@ move back to epigenomics_uvic
 
 To make sure your script is working fine, run the following command:
 
-     python bin/get.distance.py --input /Users/georgemichael/epigenomics_uvic/regulatory_elements/analyses/gene.starts.tsv --start 980000
+     python get.distance.py --input regulatory_elements/gene.starts.tsv --start 980000
 
+You should be getting this result:
+> ENSG00000187642.9	982093 2093
+We get this result: 
 > 0	1000000
+
+So we have to modify the `get.distance.py ` script as follow in order to get the appropriate result:
+
+    nano get.distance.py
+
+#define a variable called position that correspond to the integer of the start of the gene `position = int(y)`  
+#compute the absolute value of the difference between position and enhancer_star `distance = abs(position - enhancer_start)` 
+
+
+#if this absolute value is lower than x: `if distance < x:
+    #this value will now be your current x ` x = distance`
+    #save gene as selectedGene `selectedGene = gene`
+    #save position as selectedGeneStart `selectedGeneStart = position`
+
+Now we get the right output: 
+> Result:
+> ENSG00000187642.9	982093	2093   
+
+## Task 6: For each regulatory element contained in the file `regulatory.elements.starts.tsv`, retrieve the closest gene and the distance to the closest gene using the python script you created above. Use the command below as a starting point
+
+
+    for tissue in sigmoid_colon stomach; do
+    cat analyses/regulatory.elements.starts.$tissue.tsv | while read element start; do 
+       python ../bin/get.distance.py --input analyses/gene.starts.tsv --start $start
+    done > analyses/regulatoryElements.genes.distances.$tissue.tsv
+    done
+
+## Task 7: Use R to compute the mean and the median of the distances stored in regulatoryElements.genes.distances.tsv
+
+Mo to `analyses` folder
+
+    cd analyses/
+Open R
+    R
+
+    distance.sigmoid_colon <- read.delim("regulatoryElements.genes.distances.sigmoid_colon.tsv", header = FALSE)
+    mean_distance <- mean(distance.sigmoid_colon[, 3], na.rm = TRUE)
+
+> [1] 71457.05
+
+    distance.stomach <- read.delim("regulatoryElements.genes.distances.stomach.tsv", header = FALSE) 
+    mean(distance.stomach[, 3], na.rm = TRUE)
+
+> [1] 44981.41
+
+    Median median(distance.sigmoid_colon[,3], na.rm = TRUE)
+
+> [1] 35021
+
+    median(distance.stomach[,3], na.rm = TRUE)
+
+> [1] 27004
+
+# END
